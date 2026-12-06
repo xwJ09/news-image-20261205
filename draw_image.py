@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""news-image-20261205 — morning edition front page.
+"""news-image-20261205 — full-day edition front page.
 Draws a 1024x1024 newspaper front page summing up Saturday 5 December 2026.
 Self-contained: no network, no external images. Deterministic output.
-Written fresh for this competition from the research notes (32 verified stories).
+Written fresh for this competition from the research notes (47 verified stories).
 """
 import hashlib
 from PIL import Image, ImageDraw, ImageFont
@@ -65,7 +65,7 @@ LEADS = [
     {
         "n": 1, "tag": "CONFIRMED", "src": "Xinhua / Reuters",
         "head": "TUNNEL FIRE KILLS 26 IN FUJIAN",
-        "body": "A semi-trailer truck caught fire in the Jikeng Tunnel late on Friday night, trapping vehicles and people. 22 were found dead at the scene; four more died in hospital.",
+        "body": "A semi-trailer caught fire in the Jikeng Tunnel late Friday, trapping vehicles. 22 died at the scene, four more in hospital. The driver unhitched his cab and drove off; he was detained.",
         "art": "fire",
     },
     {
@@ -75,16 +75,16 @@ LEADS = [
         "art": "capitol",
     },
     {
-        "n": 3, "tag": "PENDING", "src": "Reuters",
-        "head": "FIRST US MILITARY EXECUTION IN 65 YEARS DUE TODAY",
-        "body": "Nidal Hasan, who killed 13 at Fort Hood in 2009, is set to die by firing squad at 1 p.m. CST after the Supreme Court declined to halt it. The first military firing squad since WWII.",
+        "n": 3, "tag": "CONFIRMED", "src": "Army / CNN",
+        "head": "FIRST US MILITARY EXECUTION IN 65 YEARS",
+        "body": "Nidal Hasan, who killed 13 at Fort Hood in 2009, was shot by a 14-soldier firing squad at 1:14 p.m. CST and pronounced dead at 1:17 p.m. First execution since 1961.",
         "art": "clock",
     },
 ]
 
 MIDS = [
-    (4, "ONGOING", "Reuters", "Gunmen storm Barrick\u2019s Reko Diq mine, seize foreign hostages",
-     "Attack early Saturday in Balochistan; security operation under way. Govt blames the BLA."),
+    (4, "CONFIRMED", "Reuters", "Eight killed as gunmen storm Barrick's Reko Diq mine",
+     "8 killed, 14 hurt; ~30 hostages; ~950 rescued. All 7 gunmen dead."),
     (5, "CONFIRMED", "Al Jazeera", "Saudi defences down Houthi missile aimed at Riyadh",
      "Third consecutive night of attacks on the capital. A Dec 4 interception injured four."),
     (6, "CONFIRMED", "Reuters", "Singapore, Malaysia agree airfare deal; 900MW Johor power",
@@ -100,7 +100,7 @@ MIDS = [
     (11, "REPORTED", "Al Jazeera", "Report alleges Israeli looting of Gaza property",
      "Euro-Med cites 10m tonnes of rubble removed and EU scrap-metal imports near-doubling."),
     (12, "REPORTED", "Reuters", "Hayes defends USWNT after Jamaica defeat",
-     "The coach backed her side after Tuesday\u2019s loss. US play Mexico today; Jamaica face Canada."),
+     "The coach backed her side after Tuesday's loss to Jamaica."),
     (13, "CONFIRMED", "Al Jazeera", "150+ commercial vessels attacked in Middle East this year",
      "IMO data to Dec 2: 151 incidents, most in or around the Strait of Hormuz, the UN chief says."),
     (14, "CLAIM", "Al Jazeera", "Saudi jets hit Yemen with 94 air strikes in 24 hours, Houthis say",
@@ -110,45 +110,60 @@ MIDS = [
 ]
 
 ALSO = [
-    (16, "OFFICIAL", "FAO", "World Soil Day: UN marks Dec 5 with a call to tackle soil compaction"),
-    (17, "REPORTED", "Al Jazeera", "Sen. Duckworth: Congress should cut funding for the Iran war"),
-    (18, "REPORTED", "Al Jazeera", "Israeli artillery shells Quneitra outskirts in southern Syria"),
-    (19, "ONGOING", "Al Jazeera", "Clashes rage in Yemen\u2019s Taiz; woman killed by mortar shrapnel"),
+    (16, "OFFICIAL", "FAO", "World Soil Day: UN urges soil-compaction action"),
+    (17, "REPORTED", "Al Jazeera", "Duckworth: cut funding for the Iran war"),
+    (18, "REPORTED", "Al Jazeera", "Israeli shells hit Quneitra outskirts, Syria"),
+    (19, "ONGOING", "Al Jazeera", "Taiz clashes rage; woman killed by mortar fire"),
     (20, "REPORTED", "Al Jazeera", "In Gaza, families turn to quail farming to survive"),
     (21, "OFFICIAL", "News On Japan", "Japan to remove trash cans at 280 highway rest areas"),
-    (22, "OFFICIAL", "Asahi", "Michelin chef among three named Japan living national treasures"),
-    (23, "REPORTED", "Asahi", "Japan finalising plan to raise defence budget to \u00a570 trillion"),
+    (22, "OFFICIAL", "Asahi", "Michelin chef named Japan living national treasure"),
+    (23, "REPORTED", "Asahi", "Japan plans defence budget hike to ¥70 trillion"),
     (24, "REPORTED", "Kyodo", "Honda to name 49-year-old Shikama as president"),
-    (25, "REPORTED", "Kyodo", "Russian naval ship sails in Senkaku Islands\u2019 contiguous zone"),
-    (26, "REPORTED", "Kyodo", "Hong Kong music festival effectively barred Japanese artists"),
+    (25, "REPORTED", "Kyodo", "Russian naval ship enters Senkaku contiguous zone"),
+    (26, "REPORTED", "Kyodo", "HK festival effectively barred Japanese artists"),
     (27, "REPORTED", "Kyodo", "Japanese toymakers ramp up Christmas line-ups"),
-    (28, "CONFIRMED", "newz.net.au", "Addo-Carr returns to Wests Tigers on two-year NRL deal"),
-    (29, "CLAIM", "newz.net.au", "Police allege eight-person network hid fugitive Dezi Freeman"),
-    (30, "CONFIRMED", "newz.net.au", "Jetstar to end Singapore flights from three Australian cities"),
+    (28, "CONFIRMED", "newz.net.au", "Addo-Carr rejoins Wests Tigers on two-year deal"),
+    (29, "CLAIM", "newz.net.au", "Police: 8-person network hid fugitive Freeman"),
+    (30, "CONFIRMED", "newz.net.au", "Jetstar to end Singapore flights from 3 cities"),
     (31, "CONFIRMED", "newz.net.au", "Australian Championship grand final set for Dec 11"),
-    (32, "REPORTED", "The West Australian", "Perth defends $7m bid to lure Argentina v Peru soccer match"),
+    (32, "REPORTED", "The West Australian", "Perth defends $7m bid for Argentina v Peru match"),
+    (33, "CONFIRMED", "CNSA", "China's Tianwen-2 grabs first asteroid samples"),
+    (34, "CONFIRMED", "AP", "Trump names Waltz his next press secretary"),
+    (35, "CONFIRMED", "Formula1.com", "Hadjar takes maiden F1 pole in Abu Dhabi"),
+    (36, "CONFIRMED", "Reuters", "Gambians vote; Barrow seeks a third term"),
+    (37, "OFFICIAL", "AP", "MI6 chief: 600,000+ Russian troops killed"),
+    (38, "OFFICIAL", "Breaking Defense", "Hegseth seeks $1.5tn defence budget, AI command"),
+    (39, "CONFIRMED", "Reuters", "US admiral: China tested satellite-fired weapon"),
+    (40, "CONFIRMED", "IAEA", "Zaporizhzhia ceasefire lets repairs begin"),
+    (41, "CONFIRMED", "Reuters", "Tanker hit by projectile off Fujairah; crew safe"),
+    (42, "CONFIRMED", "AP", "Russian strikes kill at least 10 in Ukraine"),
+    (43, "CONFIRMED", "AP", "USWNT beat Mexico 3-1 for third place"),
+    (44, "CONFIRMED", "AP", "Chelsea 3-0 Liverpool; Man Utd end winless run"),
+    (45, "CONFIRMED", "Reuters", "Ghana, South Africa advance in World Cup playoffs"),
+    (46, "REPORTED", "AP", "Mangione: 'not a hero'; apologises for CEO killing"),
+    (47, "REPORTED", "Petra", "Six Palestinians hurt by Israeli gunfire in Gaza"),
 ]
 
 NUMBERS = [
     ("26", "killed in Fujian tunnel fire"),
     ("260", "times Huang said \u2018don\u2019t know / recall\u2019"),
     ("65", "years since last US military execution"),
-    ("94", "Saudi air strikes on Yemen in 24h*"),
-    ("150", "vessels attacked in Mideast in 2026"),
-    ("$44,719", "Bitcoin at 04:31 UTC"),
+    ("8", "killed at Reko Diq mine attack"),
+    ("$1.5T", "Hegseth defence budget ask"),
+    ("600,000", "Russian troops killed, MI6 says"),
 ]
 
 TIMELINE = [
-    ("01:21", "Al Jazeera: Gaza looting probe"),
     ("02:00", "TRT: Fujian tunnel fire"),
-    ("04:00", "Yemen govt: 16 strikes in Taiz"),
-    ("04:20", "Israel shells Quneitra, Syria"),
-    ("04:40", "Duckworth: cut Iran war funding"),
-    ("07:00", "Clashes rage in Taiz"),
-    ("07:30", "IMO: 150+ vessels attacked"),
-    ("07:31", "Beirut grenade attack, 3 hurt"),
+    ("03:59", "CNSA: Tianwen-2 samples asteroid"),
+    ("05:33", "Waltz named press secretary"),
     ("07:45", "IRGC warning; 94 strikes"),
     ("08:15", "Gaza quail farming feature"),
+    ("14:00", "Hadjar takes maiden F1 pole"),
+    ("19:17", "Hasan pronounced dead"),
+    ("20:05", "Mangione: 'not a hero'"),
+    ("20:14", "AP: Reko Diq attackers all dead"),
+    ("21:06", "MI6: 600,000 Russian troops killed"),
 ]
 
 # map pins: (story no, lon, lat) — positions nudged so Gulf/Levant pins stay readable
@@ -206,13 +221,11 @@ CONTINENTS = {
 }
 
 DATE_CHECK = (
-    "NOT Dec 5 \u2014 excluded after date checks: US payrolls \u22126,000 (Dec 4) \u00b7 Bolton "
-    "sentence (Dec 4) \u00b7 TSMC $100bn (Dec 4) \u00b7 Reagan Forum (Dec 4) \u00b7 Kyiv Oasis "
-    "mall (Dec 3) \u00b7 Nvidia Senate hearing (Dec 3) \u00b7 Bitcoin \u221214% (Dec 4) \u00b7 Nepal "
-    "floods (Dec 4) \u00b7 Denmark\u2013France pact (Dec 4) \u00b7 Jobless 181k (Dec 4) \u00b7 "
-    "Nasser Hospital (Nov 12) \u00b7 Buffett dies (Dec 1) \u00b7 Gaia DR4 (Dec 2) \u00b7 "
-    "Daiso leak (Dec 4) \u00b7 Fujitsu PHOTON (Dec 4) \u00b7 UNESCO shodo (Dec 1) \u00b7 F-16 "
-    "crash (Dec 4) \u00b7 El Salvador feature (Dec 4)."
+    "NOT Dec 5 — excluded: payrolls −6,000 (Dec 4) · Bolton (Dec 4) · TSMC $100bn (Dec 4) · "
+    "Reagan Forum (Dec 4) · Kyiv Oasis (Dec 3) · Nvidia hearing (Dec 3) · Bitcoin −14% (Dec 4) · "
+    "Nepal floods (Dec 4) · Denmark–France (Dec 4) · Jobless 181k (Dec 4) · Nasser Hospital (Nov 12) · "
+    "Buffett (Dec 1) · Gaia DR4 (Dec 2) · Daiso (Dec 4) · Fujitsu PHOTON (Dec 4) · F-16 crash (Dec 4) · "
+    "WMO El Niño (Dec 3) · Dec 4 selloff · Gambia result (Dec 6) · CONCACAF final (in progress)."
 )
 
 
@@ -270,9 +283,9 @@ def draw_art(d, kind, x0, y0, w, h):
         d.line([cx, cy, cx + (r - 16) * math.sin(math.radians(30)),
                 cy - (r - 16) * math.cos(math.radians(30))], fill=INK, width=3)
         d.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=RED)
-        d.text((x0 + w // 2 + 8, y0 + 14), "13:00", font=SANS_B(22), fill=(255, 255, 255))
+        d.text((x0 + w // 2 + 8, y0 + 14), "13:17", font=SANS_B(22), fill=(255, 255, 255))
         d.text((x0 + w // 2 + 8, y0 + 40), "CST", font=SANS_B(14), fill=(255, 255, 255))
-        d.text((x0 + w // 2 + 8, y0 + 62), "TODAY", font=SANS_B(14), fill=(255, 220, 120))
+        d.text((x0 + w // 2 + 8, y0 + 62), "EXECUTED", font=SANS_B(14), fill=(255, 220, 120))
         d.text((x0 + 10, y0 + h - 18), "FORT HOOD, TEXAS", font=SANS_B(9), fill=(255, 255, 255))
 
 
@@ -285,16 +298,16 @@ def main():
     d.text((W // 2, 10), "THE WORLD TODAY", font=SERIF_B(46), fill=INK, anchor="ma")
     d.line([60, 62, 300, 62], fill=RED, width=2)
     d.line([724, 62, 964, 62], fill=RED, width=2)
-    d.text((W // 2, 56), "FRIDAY \u2022 5 DECEMBER 2026 \u2022 MORNING EDITION",
+    d.text((W // 2, 56), "FRIDAY \u2022 5 DECEMBER 2026 \u2022 FULL-DAY EDITION",
            font=SANS_B(19), fill=INK, anchor="ma")
-    d.text((W // 2, 82), "32 STORIES  \u2022  9 REGIONS  \u2022  16 FIELDS",
+    d.text((W // 2, 82), "47 STORIES  \u2022  11 REGIONS  \u2022  17 FIELDS",
            font=SANS_B(12), fill=INK, anchor="ma")
-    d.text((W // 2, 97), "MIDDLE EAST 10 \u00b7 JAPAN / E. ASIA 6 \u00b7 OCEANIA 5 \u00b7 N. AMERICA 4 "
-           "\u00b7 CHINA 2 \u00b7 S. ASIA 2 \u00b7 SE ASIA 1 \u00b7 HONG KONG 1 \u00b7 GLOBAL 1",
+    d.text((W // 2, 97), "MIDDLE EAST 13 · N. AMERICA 8 · JAPAN / E. ASIA 6 · OCEANIA 5 · CHINA 4 · "
+           "EUROPE 4 · S. ASIA 2 · AFRICA 2 · SE ASIA 1 · HONG KONG 1 · GLOBAL 1",
            font=SANS(9), fill=GREY, anchor="ma")
     d.text((W // 2, 109), "FIELDS: Disaster \u00b7 Technology \u00b7 Justice \u00b7 Mining \u00b7 Defence "
            "\u00b7 Aviation \u00b7 Energy \u00b7 Sport \u00b7 Diplomacy \u00b7 Environment \u00b7 "
-           "Culture \u00b7 Business \u00b7 Shipping \u00b7 Conflict \u00b7 Politics \u00b7 Society",
+           "Culture · Business · Shipping · Conflict · Politics · Society · Space",
            font=SANS(9), fill=GREY, anchor="ma")
     d.line([12, 123, W - 12, 123], fill=INK, width=1)
 
@@ -305,8 +318,6 @@ def main():
         d.rectangle([x, y0, x + bw - 1, y0 + bh - 1], outline=INK, width=1, fill=(255, 255, 255))
         d.text((x + 6, y0 + 2), num, font=SANS_B(15), fill=RED)
         d.text((x + 6, y0 + 20), lab, font=SANS(8), fill=INK)
-    d.text((12, 165), "* Houthi claim. Bitcoin: Finnhub, 04:31 UTC.",
-           font=SANS(8), fill=GREY)
 
     # TOP STORIES header
     d.text((12, 178), "TOP STORIES", font=SANS_B(13), fill=INK)
@@ -361,7 +372,7 @@ def main():
     d.line([12, 710, W - 12, 710], fill=INK, width=1)
     d.text((12, 714), "WHERE IT HAPPENED", font=SANS_B(13), fill=INK)
     d.text((W - 12, 714), "pins 1\u201315: leads + more news", font=SANS(9), fill=GREY, anchor="ra")
-    mx0, my0, mw, mh = 12, 732, 640, 118
+    mx0, my0, mw, mh = 12, 732, 640, 102
     d.rectangle([mx0, my0, mx0 + mw - 1, my0 + mh - 1], fill=MAPSEA, outline=INK)
     def proj(lon, lat):
         return (mx0 + (lon + 180) * (mw / 360.0), my0 + (75 - lat) * (mh / 130.0))
@@ -377,18 +388,18 @@ def main():
     for i, n in enumerate(range(1, 16)):
         col, row = i % 2, i // 2
         x = lx + col * 172
-        y = ly + row * 15
+        y = ly + row * 13
         d.text((x, y), str(n), font=SANS_B(9), fill=RED)
         d.text((x + 16, y), PIN_NAMES[n], font=SANS(9), fill=INK)
 
     # ALSO header + list
-    d.line([12, 862, W - 12, 862], fill=INK, width=1)
-    d.text((12, 866), "ALSO ON 5 DECEMBER", font=SANS_B(13), fill=INK)
-    d.line([168, 874, W - 12, 874], fill=INK, width=1)
+    d.line([12, 844, W - 12, 844], fill=INK, width=1)
+    d.text((12, 848), "ALSO ON 5 DECEMBER", font=SANS_B(13), fill=INK)
+    d.line([168, 856, W - 12, 856], fill=INK, width=1)
     for i, (n, tag, src, head) in enumerate(ALSO):
-        col, row = i % 2, i // 2
-        x = 12 + col * 506
-        y = 882 + row * 10
+        col, row = i % 3, i // 3
+        x = 12 + col * 336
+        y = 864 + row * 10
         d.text((x, y), str(n), font=SANS_B(9), fill=RED)
         d.text((x + 20, y), head, font=SANS(9), fill=INK)
         tw = SANS(9).getlength(head)
